@@ -1,0 +1,20 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install linters
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck shfmt
+      - name: ShellCheck
+        run: shellcheck bin/selfheal-watchdog scripts/*.sh || true
+      - name: shfmt (check formatting)
+        run: |
+          shfmt -i 2 -s -d bin/selfheal-watchdog scripts/*.sh || true

@@ -1,0 +1,15 @@
+# /etc/selfheal/selfheal.conf
+MODE="observer"
+EMAIL_TO="you@example.com"
+EMAIL_CMD='/usr/bin/msmtp -t'
+THROTTLE_GDM=3600
+THROTTLE_HID=120
+THROTTLE_NOTE=30
+HID_LOG="/var/log/hid_power.log"
+NV_WATCH_LOG="/var/log/nvidia_watch.log"
+SELFHEAL_LOG="/var/log/selfheal.log"
+DISPLAY_MANAGER="gdm"
+NVIDIA_GPU_INDEX=0
+HID_WHITELIST=()
+HID_SKIP_VIDPID=("258a:002f")
+DAILY_FUSE_MAX=3

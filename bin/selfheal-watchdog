@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Self-Healing Watchdog
+# Version: v1.0 (2025-09-14)
+set -uo pipefail
+
+CONF="/etc/selfheal/selfheal.conf"
+[[ -f "$CONF" ]] && source "$CONF"
+
+VERSION="v1.0 (2025-09-14)"
+if [[ "${1:-}" == "--version" ]]; then
+  echo "selfheal-watchdog $VERSION"
+  exit 0
+fi
+
+log(){ echo "$(date '+%F %T') $*" | tee -a "$SELFHEAL_LOG"; }
+
+recover_nvidia(){ log "[SIMULATE] NVIDIA recovery (mode=$MODE)"; }
+heal_hid(){ log "[SIMULATE] HID recovery (mode=$MODE)"; }
+
+touch "$SELFHEAL_LOG"
+for f in "$HID_LOG" "$NV_WATCH_LOG"; do [[ -f "$f" ]] || touch "$f"; done
+log "===== selfheal-watchdog v1.0 started (MODE=${MODE:-observer}) ====="
+
+tail -F "$HID_LOG" "$NV_WATCH_LOG" 2>/dev/null | while IFS= read -r line; do
+  if [[ "$line" =~ NVRM:\ Xid ]]; then recover_nvidia; fi
+  if [[ "$line" =~ /sys/bus/usb/devices/.*power/control\ =\ auto ]]; then heal_hid; fi
+done
